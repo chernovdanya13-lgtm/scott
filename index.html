@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SCOTT TRADER — Advent Calendar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --gold-light: #fff2b2;
+      --gold-mid: #d4af37;
+      --gold-dark: #7c5c12;
+      --bg-dark: #090a0c;
+      --panel-bg: rgba(16, 18, 22, 0.92);
+      --border-gold: rgba(212, 175, 55, 0.35);
+      --tg-blue: #229ED9;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    a { color: inherit; }
+
+    body {
+      background: radial-gradient(circle at 50% 25%, #1c1d22 0%, #0b0c0e 55%, #040405 100%);
+      color: #f3f4f6;
+      font-family: 'Montserrat', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .particles {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image:
+        radial-gradient(2px 2px at 20% 30%, rgba(255, 230, 128, 0.35), transparent),
+        radial-gradient(2px 2px at 80% 15%, rgba(255, 255, 255, 0.25), transparent),
+        radial-gradient(1.5px 1.5px at 45% 70%, rgba(255, 215, 0, 0.3), transparent),
+        radial-gradient(2px 2px at 70% 60%, rgba(255, 255, 255, 0.2), transparent),
+        radial-gradient(1.5px 1.5px at 12% 80%, rgba(255, 220, 100, 0.25), transparent);
+      background-size: 500px 500px;
+      animation: drift 28s linear infinite;
+    }
+    @keyframes drift { from { transform: translateY(0); } to { transform: translateY(-500px); } }
+
+    header { position: relative; z-index: 5; text-align: center; padding-top: 18px; padding-bottom: 4px; width: 100%; }
+
+    .logo-main {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      font-family: 'Cinzel', serif; font-size: clamp(28px, 5vw, 52px); font-weight: 800;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      background: linear-gradient(180deg, #fff5c0 0%, #d8b24a 45%, #8f6b19 75%, #f3d87a 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.9));
+    }
+    .logo-star { width: clamp(38px, 6vw, 68px); height: clamp(38px, 6vw, 68px); filter: drop-shadow(0 0 12px rgba(255, 215, 0, 0.45)); flex-shrink: 0; }
+
+    .logo-sub {
+      display: flex; justify-content: center; gap: clamp(20px, 8vw, 95px);
+      font-family: 'Cinzel', serif; font-size: clamp(14px, 2.3vw, 25px); font-weight: 900;
+      letter-spacing: 0.06em;
+      background: linear-gradient(180deg, #fff2ad 0%, #cfa438 60%, #f7df87 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-top: -6px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+    }
+    .logo-sub span { text-shadow: 0 0 18px rgba(255, 215, 0, 0.25); }
+
+    .community-tag { margin-top: 6px; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: #d4af37; opacity: 0.85; }
+
+    .top-platform-bar {
+      position: relative; z-index: 6; margin-top: 10px; display: inline-flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, rgba(34, 158, 217, 0.22), rgba(212, 175, 55, 0.12));
+      border: 1px solid rgba(34, 158, 217, 0.55); color: #d9f1ff; text-decoration: none;
+      font-size: 12.5px; font-weight: 700; padding: 7px 16px; border-radius: 999px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.5), 0 0 18px rgba(34,158,217,0.18);
+      transition: all 0.25s ease;
+    }
+    .top-platform-bar:hover { background: linear-gradient(135deg, rgba(34, 158, 217, 0.38), rgba(212, 175, 55, 0.22)); border-color: #7fd4ff; transform: translateY(-1px); }
+    .top-platform-bar .arrow { color: #ffd700; font-weight: 900; }
+
+    .stage { position: relative; z-index: 3; width: 100%; max-width: 780px; display: flex; flex-direction: column; align-items: center; margin-top: -6px; }
+
+    .tree-wrapper {
+      position: relative; width: 100%; aspect-ratio: 800 / 760; max-height: 74vh;
+      display: flex; justify-content: center; align-items: center;
+    }
+    svg.advent-tree { width: 100%; height: 100%; overflow: visible; }
+
+    .baubles-layer { position: absolute; inset: 0; pointer-events: none; }
+
+    /* ================== BAUBLES ================== */
+    .bauble-hit {
+      position: absolute;
+      width: 7.4%;
+      aspect-ratio: 1;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      pointer-events: auto;
+      cursor: pointer;
+      z-index: 10;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .bauble-hit:hover { transform: translate(-50%, -50%) scale(1.15); z-index: 25; }
+    .bauble-hit:active { transform: translate(-50%, -50%) scale(0.96); }
+
+    .bauble-hit .halo {
+      position: absolute;
+      inset: -90%;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.35s;
+      background: radial-gradient(circle,
+        rgba(255, 250, 180, 1) 0%,
+        rgba(255, 220, 40, 0.78) 25%,
+        rgba(255, 190, 0, 0.32) 50%,
+        rgba(255, 180, 0, 0) 75%);
+      filter: blur(6px);
+    }
+
+    .bauble-hit .sphere {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      z-index: 2;
+      box-shadow:
+        inset -6px -8px 14px rgba(0,0,0,0.65),
+        inset 5px 6px 12px rgba(255,255,255,0.45),
+        0 8px 14px rgba(0,0,0,0.7);
+      transition: all 0.35s;
+    }
+
+    .bauble-hit .cap {
+      position: absolute;
+      top: -11%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 26%;
+      height: 16%;
+      background: linear-gradient(90deg, #6b5116, #f5dc85, #9b7924);
+      border-radius: 3px 3px 1px 1px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.7);
+      z-index: 5;
+    }
+    .bauble-hit .cap::before {
+      content: '';
+      position: absolute;
+      top: -55%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 65%;
+      height: 65%;
+      border: 2px solid #d4af37;
+      border-radius: 50%;
+    }
+
+    .bauble-hit .num {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cinzel', serif;
+      font-weight: 800;
+      font-size: clamp(11px, 1.7vw, 17px);
+      color: rgba(255,255,255,0.85);
+      text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    .type-gold .sphere { background: radial-gradient(circle at 32% 28%, #fff6cc 0%, #e2bd53 28%, #9b721b 65%, #4a3307 100%); }
+    .type-red .sphere { background: radial-gradient(circle at 32% 28%, #ff8a8a 0%, #d11b2b 32%, #7e0814 70%, #360207 100%); }
+    .type-silver .sphere { background: radial-gradient(circle at 32% 28%, #ffffff 0%, #cfd4dc 32%, #7c828c 68%, #32363c 100%); }
+
+    /* FUTURE */
+    .bauble-hit.future { filter: brightness(0.72) saturate(0.85); }
+    .bauble-hit.future:hover { filter: brightness(0.9) saturate(1); }
+    .bauble-hit.future .halo { opacity: 0; }
+
+    /* TODAY */
+    .bauble-hit.today .sphere {
+      background: radial-gradient(circle at 45% 40%, #ffffff 0%, #fff5a0 18%, #ffdd00 45%, #e5a400 75%, #8f5e00 100%) !important;
+      box-shadow:
+        0 0 14px 4px rgba(255, 240, 60, 0.95),
+        0 0 38px 14px rgba(255, 210, 0, 0.75),
+        0 0 85px 35px rgba(255, 180, 0, 0.4),
+        inset 0 0 15px rgba(255, 255, 255, 0.85);
+      animation: spherePulse 2.2s ease-in-out infinite alternate;
+    }
+    .bauble-hit.today .halo { opacity: 1; animation: haloPulse 2.2s ease-in-out infinite alternate; }
+    .bauble-hit.today .num { color: #2a1b00; font-weight: 900; text-shadow: 0 0 8px rgba(255,255,255,0.95); }
+
+    /* EXPIRED */
+    .bauble-hit.expired .sphere {
+      background: radial-gradient(circle at 45% 40%, #fff8c4 0%, #ffe878 22%, #f2b800 55%, #b87e00 85%, #5c3e00 100%) !important;
+      box-shadow:
+        0 0 12px 3px rgba(255, 215, 40, 0.8),
+        0 0 32px 12px rgba(255, 185, 0, 0.6),
+        0 0 70px 28px rgba(255, 160, 0, 0.28),
+        inset 0 0 12px rgba(255, 255, 255, 0.75);
+    }
+    .bauble-hit.expired .halo {
+      opacity: 0.75;
+      background: radial-gradient(circle,
+        rgba(255, 235, 110, 0.9) 0%,
+        rgba(255, 195, 20, 0.55) 30%,
+        rgba(255, 165, 0, 0.16) 60%,
+        rgba(255, 165, 0, 0) 80%);
+    }
+    .bauble-hit.expired .num { color: #3a2500; font-weight: 900; text-shadow: 0 0 6px rgba(255,255,255,0.75); }
+    .bauble-hit.expired::after {
+      content: '✕';
+      position: absolute;
+      top: -10%;
+      right: -10%;
+      width: 38%;
+      aspect-ratio: 1;
+      display: flex; align-items: center; justify-content: center;
+      background: #7a0d0d;
+      border: 1px solid #ffb0b0;
+      color: #fff;
+      font-size: clamp(8px, 1.1vw, 12px);
+      font-weight: 900;
+      border-radius: 50%;
+      z-index: 7;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.7);
+      pointer-events: none;
+    }
+
+    /* CATCH-UP */
+    .bauble-hit.catchup .sphere {
+      background: radial-gradient(circle at 45% 40%, #ffffff 0%, #fff5a0 18%, #ffdd00 45%, #e5a400 75%, #8f5e00 100%) !important;
+      box-shadow:
+        0 0 14px 4px rgba(255, 240, 60, 0.95),
+        0 0 38px 14px rgba(255, 210, 0, 0.75),
+        0 0 85px 35px rgba(255, 180, 0, 0.4),
+        inset 0 0 15px rgba(255, 255, 255, 0.85);
+      animation: spherePulse 2.2s ease-in-out infinite alternate;
+    }
+    .bauble-hit.catchup .halo { opacity: 1; animation: haloPulse 2.2s ease-in-out infinite alternate; }
+    .bauble-hit.catchup .num { color: #2a1b00; font-weight: 900; text-shadow: 0 0 8px rgba(255,255,255,0.95); }
+    .bauble-hit.catchup::after {
+      content: '↺';
+      position: absolute;
+      top: -10%;
+      right: -10%;
+      width: 38%;
+      aspect-ratio: 1;
+      display: flex; align-items: center; justify-content: center;
+      background: #1a6b8c;
+      border: 1px solid #8fdcff;
+      color: #fff;
+      font-size: clamp(10px, 1.3vw, 14px);
+      font-weight: 900;
+      border-radius: 50%;
+      z-index: 7;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.7);
+      pointer-events: none;
+    }
+
+    @keyframes spherePulse {
+      0% {
+        box-shadow:
+          0 0 12px 3px rgba(255, 240, 60, 0.9),
+          0 0 34px 12px rgba(255, 210, 0, 0.7),
+          0 0 75px 30px rgba(255, 180, 0, 0.35),
+          inset 0 0 12px rgba(255, 255, 255, 0.8);
+      }
+      100% {
+        box-shadow:
+          0 0 20px 7px rgba(255, 245, 90, 1),
+          0 0 52px 20px rgba(255, 220, 30, 0.88),
+          0 0 105px 45px rgba(255, 200, 0, 0.55),
+          inset 0 0 18px rgba(255, 255, 255, 1);
+      }
+    }
+    @keyframes haloPulse {
+      0% { transform: scale(0.95); opacity: 0.85; }
+      100% { transform: scale(1.1); opacity: 1; }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+      25% { transform: translate(-52%, -50%) rotate(-5deg); }
+      75% { transform: translate(-48%, -50%) rotate(5deg); }
+    }
+    .bauble-hit.shake { animation: shake 0.35s ease; }
+
+    /* Tooltip */
+    .tree-tooltip {
+      position: fixed; z-index: 50; background: rgba(12,14,18,0.96); border: 1px solid var(--gold-mid);
+      color: #fff; padding: 8px 14px; border-radius: 10px; font-size: 12px;
+      pointer-events: none; opacity: 0; transform: translateY(6px);
+      transition: opacity 0.2s, transform 0.2s;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.8), 0 0 15px rgba(212,175,55,0.25);
+      max-width: 260px; text-align: center;
+    }
+    .tree-tooltip.visible { opacity: 1; transform: translateY(0); }
+    .tree-tooltip strong { color: var(--gold-light); display: block; margin-bottom: 3px; font-family: 'Cinzel', serif; }
+    .tree-tooltip .state-tag { display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 1px 7px; border-radius: 6px; margin-top: 4px; }
+    .state-tag.future { background: rgba(255,255,255,0.1); color: #cbd0d8; }
+    .state-tag.today { background: rgba(255,220,0,0.25); color: #fff2a0; }
+    .state-tag.expired { background: rgba(200,30,30,0.3); color: #ffb3b3; }
+    .state-tag.catchup { background: rgba(34,158,217,0.35); color: #bde9ff; }
+
+    /* HUD */
+    .hud {
+      position: relative; z-index: 15; width: 100%; max-width: 780px;
+      background: var(--panel-bg); border: 1px solid var(--border-gold);
+      border-radius: 16px; padding: 12px 18px; margin-top: -8px; margin-bottom: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.75), 0 0 20px rgba(212,175,55,0.08);
+      backdrop-filter: blur(8px);
+    }
+    .progress-info { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .day-pill {
+      background: linear-gradient(135deg, rgba(212,175,55,0.22), rgba(212,175,55,0.06));
+      border: 1px solid var(--gold-mid); color: var(--gold-light);
+      font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 999px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .progress-bar-wrap { width: 130px; height: 8px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #b8860b, #ffe600); border-radius: 99px; transition: width 0.4s ease; }
+    .hud-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(212,175,55,0.4);
+      color: #f3f4f6; padding: 7px 13px; border-radius: 9px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s; font-family: 'Montserrat', sans-serif;
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none; line-height: 1.2;
+    }
+    .btn:hover { background: rgba(212,175,55,0.22); border-color: var(--gold-light); color: #fff; }
+    .btn-gold {
+      background: linear-gradient(135deg, #d4af37, #9c7317); color: #140f02;
+      border-color: #ffeaa0; font-weight: 700;
+    }
+    .btn-gold:hover { background: linear-gradient(135deg, #f0cf62, #b88a24); color: #000; }
+    .btn-tg {
+      background: linear-gradient(135deg, rgba(34, 158, 217, 0.35), rgba(34, 158, 217, 0.14));
+      border-color: rgba(34, 158, 217, 0.65); color: #c8f0ff; font-weight: 700;
+    }
+    .btn-tg:hover { background: linear-gradient(135deg, rgba(34, 158, 217, 0.55), rgba(34, 158, 217, 0.25)); border-color: #8ad9ff; color: #fff; }
+    .btn-platform {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.3), rgba(34, 158, 217, 0.2));
+      border-color: var(--gold-light); color: #fff5c4; font-weight: 700;
+    }
+    .btn-platform:hover { background: linear-gradient(135deg, rgba(212, 175, 55, 0.48), rgba(34, 158, 217, 0.32)); color: #fff; }
+
+    .catchup-banner {
+      position: relative; z-index: 15; width: 100%; max-width: 780px;
+      background: linear-gradient(135deg, rgba(34,158,217,0.28), rgba(212,175,55,0.18));
+      border: 1px solid rgba(120, 210, 255, 0.75);
+      color: #e6f7ff;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      margin-bottom: 14px;
+      text-align: center;
+      box-shadow: 0 8px 26px rgba(0,0,0,0.6), 0 0 26px rgba(34,158,217,0.28);
+    }
+    .catchup-banner strong { color: #fff; }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.78); backdrop-filter: blur(6px);
+      z-index: 100; display: flex; align-items: center; justify-content: center; padding: 16px;
+      opacity: 0; pointer-events: none; transition: opacity 0.25s ease;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: auto; }
+    .modal-card {
+      width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+      background: linear-gradient(180deg, #181b21 0%, #0e1014 100%);
+      border: 1px solid var(--gold-mid); border-radius: 20px; padding: 24px; position: relative;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.9), 0 0 40px rgba(255,215,0,0.16);
+      transform: translateY(18px) scale(0.97);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .modal-overlay.open .modal-card { transform: translateY(0) scale(1); }
+    .modal-close {
+      position: absolute; top: 16px; right: 16px; width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06);
+      color: #fff; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .modal-close:hover { background: rgba(212,175,55,0.3); border-color: var(--gold-light); }
+    .modal-day-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,215,0,0.14); border: 1px solid rgba(255,215,0,0.45);
+      color: #ffe88a; font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .modal-day-badge.today { background: rgba(255,220,0,0.24); border-color: #ffe66a; color: #fff9c4; }
+    .modal-day-badge.expired { background: rgba(200,30,30,0.22); border-color: rgba(255,120,120,0.6); color: #ffc5c5; }
+    .modal-day-badge.catchup { background: rgba(34,158,217,0.28); border-color: rgba(120,210,255,0.75); color: #c8f0ff; }
+    .modal-day-badge.future { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); color: #cbd0d8; }
+
+    .modal-title { font-family: 'Cinzel', serif; font-size: 23px; color: var(--gold-light); margin-bottom: 10px; line-height: 1.25; }
+    .modal-desc { font-size: 15px; line-height: 1.55; color: #e5e7eb; margin-bottom: 14px; }
+    .modal-notice {
+      background: rgba(255,193,7,0.1); border-left: 3px solid #ffc107;
+      padding: 10px 14px; border-radius: 8px; font-size: 13px; color: #ffe08a; margin-bottom: 16px; line-height: 1.45;
+    }
+    .task-box {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(212,175,55,0.28);
+      border-radius: 12px; padding: 14px; margin-bottom: 14px;
+    }
+    .task-box h4 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--gold-mid); margin-bottom: 8px; }
+    .task-box p { font-size: 14px; line-height: 1.5; color: #f3f4f6; }
+
+    .claim-box {
+      background: linear-gradient(135deg, rgba(34,158,217,0.14), rgba(212,175,55,0.08));
+      border: 1px solid rgba(34,158,217,0.55); border-radius: 12px; padding: 14px; margin-bottom: 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .claim-box .claim-title { font-size: 13px; font-weight: 700; color: #9ee2ff; }
+    .claim-box p { font-size: 13px; color: #d7dbe2; line-height: 1.45; }
+    .claim-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .locked-note {
+      background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.2);
+      border-radius: 12px; padding: 14px; font-size: 13px; color: #cbd0d8; line-height: 1.5; margin-bottom: 16px;
+    }
+    .locked-note strong { color: #ffe88a; }
+
+    .missed-note {
+      background: rgba(180,30,30,0.14); border: 1px solid rgba(255,120,120,0.45);
+      border-radius: 12px; padding: 14px; font-size: 13px; color: #ffd0d0; line-height: 1.5; margin-bottom: 16px;
+    }
+    .missed-note strong { color: #ffb3b3; }
+
+    .modal-footer { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+
+    footer {
+      position: relative; z-index: 10; width: 100%; max-width: 780px;
+      margin: 0 auto 28px; padding: 0 18px; display: flex; flex-direction: column;
+      align-items: center; gap: 10px; text-align: center;
+    }
+    .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .footer-note { font-size: 11.5px; color: #7d838f; line-height: 1.5; }
+    .footer-note strong { color: #d4af37; }
+
+    @media (max-width: 600px) {
+      .tree-wrapper { max-height: 62vh; }
+      .hud { padding: 10px 12px; }
+      .logo-sub { gap: 30px; }
+      .modal-card { padding: 18px; }
+      .modal-title { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="particles"></div>
+
+  <header>
+    <div class="logo-main">
+      <span>SCOTT</span>
+      <svg class="logo-star" viewBox="0 0 100 100" aria-hidden="true">
+        <defs>
+          <linearGradient id="starGold" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff6bf"/>
+            <stop offset="50%" stop-color="#d4af37"/>
+            <stop offset="100%" stop-color="#7a5811"/>
+          </linearGradient>
+        </defs>
+        <polygon points="50,4 62,35 96,37 69,58 78,92 50,73 22,92 31,58 4,37 38,35"
+                 fill="url(#starGold)" stroke="#fff2ad" stroke-width="2"/>
+        <polygon points="50,18 57,42 82,43 62,57 69,81 50,67 31,81 38,57 18,43 43,42"
+                 fill="#2d5a3c" opacity="0.88"/>
+        <polygon points="50,27 54,43 70,44 57,53 61,69 50,60 39,69 43,53 30,44 46,43"
+                 fill="#b22222"/>
+      </svg>
+      <span>TRADER</span>
+    </div>
+    <div class="logo-sub">
+      <span>ADVENT</span>
+      <span>CALENDAR</span>
+    </div>
+    <div class="community-tag">🎁 14 DAILY GIFTS FOR OUR COMMUNITY • DEC 15 – DEC 30</div>
+
+    <div>
+      <a class="top-platform-bar" href="https://t.me/TGBinodexbot/app" target="_blank" rel="noopener noreferrer">
+        🚀 Trade on Binodex Platform <span class="arrow">→</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="tree-wrapper" id="treeWrapper">
+      <svg class="advent-tree" viewBox="0 0 800 760" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="marbleBase" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#141518"/>
+            <stop offset="25%" stop-color="#2c2f36"/>
+            <stop offset="50%" stop-color="#0f1013"/>
+            <stop offset="75%" stop-color="#2a2d34"/>
+            <stop offset="100%" stop-color="#111215"/>
+          </linearGradient>
+          <linearGradient id="floorReflect" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#ffd700" stop-opacity="0.16"/>
+            <stop offset="45%" stop-color="#1a2418" stop-opacity="0.12"/>
+            <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="foliageGlow" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#1f4a26"/>
+            <stop offset="55%" stop-color="#123018"/>
+            <stop offset="100%" stop-color="#08170c"/>
+          </radialGradient>
+          <filter id="softBlur" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="3"/>
+          </filter>
+        </defs>
+
+        <ellipse cx="400" cy="705" rx="230" ry="38" fill="url(#floorReflect)" />
+        <ellipse cx="400" cy="688" rx="165" ry="18" fill="#000" opacity="0.7" />
+
+        <g id="treeBase">
+          <path d="M 255 635 L 270 685 C 275 696, 525 696, 530 685 L 545 635 Z" fill="url(#marbleBase)" stroke="#3f434d" stroke-width="1.5"/>
+          <path d="M 290 648 Q 330 662 370 678" stroke="#6c727f" stroke-width="1.2" fill="none" opacity="0.55"/>
+          <path d="M 455 645 Q 480 660 505 675" stroke="#8b919e" stroke-width="1" fill="none" opacity="0.5"/>
+          <path d="M 340 640 Q 385 655 420 685" stroke="#ffffff" stroke-width="0.7" fill="none" opacity="0.25"/>
+          <ellipse cx="400" cy="635" rx="146" ry="14" fill="#23262c" stroke="#555a66" stroke-width="1.5"/>
+          <ellipse cx="400" cy="633" rx="138" ry="10" fill="#0d0e11"/>
+        </g>
+
+        <g id="treeFoliage">
+          <path d="M 400 88
+                   L 432 140 L 415 142 L 460 205 L 438 208
+                   L 505 295 L 475 298 L 562 400 L 522 405
+                   L 618 520 L 575 526 L 655 618 L 520 642
+                   L 400 652 L 280 642 L 145 618 L 225 526
+                   L 182 520 L 278 405 L 238 400 L 325 298
+                   L 295 295 L 362 208 L 340 205 L 385 142 L 368 140 Z"
+                fill="url(#foliageGlow)" />
+
+          <g fill="#13361b" stroke="#0c2412" stroke-width="1">
+            <path d="M400 78 L412 130 L400 123 L388 130 Z" fill="#1a4422"/>
+            <path d="M400 108 L425 165 L405 158 L400 172 L395 158 L375 165 Z" fill="#173d1f"/>
+            <path d="M400 155 L455 230 L425 225 L436 245 L400 232 L364 245 L375 225 L345 230 Z" fill="#1b4724"/>
+            <path d="M335 220 L300 265 L322 262 L305 288 L345 272 L365 250 Z" fill="#153b1d"/>
+            <path d="M465 220 L500 265 L478 262 L495 288 L455 272 L435 250 Z" fill="#153b1d"/>
+            <path d="M400 235 L492 330 L458 324 L472 350 L432 336 L400 348 L368 336 L328 350 L342 324 L308 330 Z" fill="#1d4c26"/>
+            <path d="M305 315 L255 378 L282 374 L260 408 L312 388 L338 356 Z" fill="#163e1f"/>
+            <path d="M495 315 L545 378 L518 374 L540 408 L488 388 L462 356 Z" fill="#163e1f"/>
+            <path d="M400 338 L535 458 L495 450 L512 482 L460 464 L400 478 L340 464 L288 482 L305 450 L265 458 Z" fill="#1f5129"/>
+            <path d="M275 440 L205 518 L240 512 L215 552 L280 528 L315 482 Z" fill="#173f20"/>
+            <path d="M525 440 L595 518 L560 512 L585 552 L520 528 L485 482 Z" fill="#173f20"/>
+            <path d="M400 472 L615 612 L560 606 L582 636 L510 618 L445 636 L400 626 L355 636 L290 618 L218 636 L240 606 L185 612 Z" fill="#194722"/>
+            <path d="M215 595 L135 642 L185 636 L155 658 L245 646 L285 615 Z" fill="#13381b"/>
+            <path d="M585 595 L665 642 L615 636 L645 658 L555 646 L515 615 Z" fill="#13381b"/>
+          </g>
+
+          <g stroke="#2a6b35" stroke-width="1.4" opacity="0.55" fill="none">
+            <path d="M400 130 L385 165 M400 130 L415 165 M400 190 L365 235 M400 190 L435 235"/>
+            <path d="M355 260 L310 310 M445 260 L490 310 M400 285 L340 355 M400 285 L460 355"/>
+            <path d="M300 375 L235 445 M500 375 L565 445 M400 405 L305 495 M400 405 L495 495"/>
+            <path d="M265 510 L175 590 M535 510 L625 590 M400 530 L265 628 M400 530 L535 628"/>
+          </g>
+
+          <g fill="#ffea94" opacity="0.85" filter="url(#softBlur)">
+            <circle cx="390" cy="150" r="3.5"/>
+            <circle cx="430" cy="205" r="3.5"/>
+            <circle cx="345" cy="255" r="3.5"/>
+            <circle cx="450" cy="295" r="4"/>
+            <circle cx="315" cy="360" r="4"/>
+            <circle cx="485" cy="375" r="4"/>
+            <circle cx="360" cy="430" r="4.5"/>
+            <circle cx="435" cy="455" r="4"/>
+            <circle cx="285" cy="495" r="4.5"/>
+            <circle cx="520" cy="505" r="4.5"/>
+            <circle cx="355" cy="560" r="4.5"/>
+            <circle cx="465" cy="575" r="4.5"/>
+          </g>
+          <g fill="#fff9d6">
+            <circle cx="390" cy="150" r="2"/>
+            <circle cx="430" cy="205" r="2"/>
+            <circle cx="345" cy="255" r="2"/>
+            <circle cx="450" cy="295" r="2.2"/>
+            <circle cx="315" cy="360" r="2.2"/>
+            <circle cx="485" cy="375" r="2.2"/>
+            <circle cx="360" cy="430" r="2.5"/>
+            <circle cx="435" cy="455" r="2.2"/>
+            <circle cx="285" cy="495" r="2.5"/>
+            <circle cx="520" cy="505" r="2.5"/>
+            <circle cx="355" cy="560" r="2.5"/>
+            <circle cx="465" cy="575" r="2.5"/>
+          </g>
+        </g>
+      </svg>
+
+      <div class="baubles-layer" id="baublesLayer"></div>
+    </div>
+
+    <section class="hud">
+      <div class="progress-info">
+        <div class="day-pill" id="currentDayLabel">📅 Loading…</div>
+        <div class="progress-bar-wrap" title="Lit balls"><div class="progress-bar-fill" id="progressBarFill"></div></div>
+        <span id="litCounter" style="font-size:12px; color:#b5bac4;">Lit: 0 / 14</span>
+      </div>
+
+      <div class="hud-actions">
+        <a class="btn btn-platform" href="https://t.me/TGBinodexbot/app" target="_blank" rel="noopener noreferrer">
+          🚀 Trade Platform
+        </a>
+        <a class="btn btn-tg" href="https://t.me/m/jv9tMgnkMWFk" target="_blank" rel="noopener noreferrer">
+          ✉️ Message Scott
+        </a>
+      </div>
+    </section>
+
+    <div class="catchup-banner" id="catchupBanner" style="display:none;">
+      🎁 <strong>Catch-up Bonus is active!</strong> All 14 balls are lit — you can still claim any missed gift from past days. Message Scott to claim.
+    </div>
+  </main>
+
+  <div class="tree-tooltip" id="tooltip"></div>
+
+  <!-- GIFT MODAL -->
+  <div class="modal-overlay" id="giftModal">
+    <div class="modal-card">
+      <button class="modal-close" id="modalCloseBtn" aria-label="Close">✕</button>
+      <div class="modal-day-badge" id="modalDayBadge">🎄 Day 1 • Dec 15</div>
+      <h2 class="modal-title" id="modalTitle">Gift Name</h2>
+      <p class="modal-desc" id="modalDesc"></p>
+      <div class="modal-notice" id="modalNotice"></div>
+
+      <div class="task-box" id="taskBox">
+        <h4>📋 Task to claim this gift</h4>
+        <p id="taskText"></p>
+      </div>
+
+      <div class="claim-box" id="claimBox">
+        <div class="claim-title">✉️ How to claim</div>
+        <p id="claimHint">Message Scott in Telegram DMs — he'll verify your task and send the gift.</p>
+        <div class="claim-actions">
+          <a class="btn btn-tg" href="https://t.me/m/jv9tMgnkMWFk" target="_blank" rel="noopener noreferrer">
+            ✉️ Message Scott on Telegram
+          </a>
+          <a class="btn btn-platform" href="https://t.me/TGBinodexbot/app" target="_blank" rel="noopener noreferrer">
+            🚀 Binodex Platform
+          </a>
+        </div>
+      </div>
+
+      <div class="locked-note" id="lockedNote" style="display:none;"></div>
+      <div class="missed-note" id="missedNote" style="display:none;"></div>
+
+      <div class="modal-footer">
+        <button class="btn" id="modalCancelBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-links">
+      <a class="btn btn-platform" href="https://t.me/TGBinodexbot/app" target="_blank" rel="noopener noreferrer">
+        🚀 Trade on Binodex Platform
+      </a>
+      <a class="btn btn-tg" href="https://t.me/m/jv9tMgnkMWFk" target="_blank" rel="noopener noreferrer">
+        ✉️ Message Scott to claim
+      </a>
+    </div>
+    <div class="footer-note">
+      <strong>SCOTT TRADER</strong> • Advent Calendar • Dec 15 → Dec 28 • Catch-up Bonus: Dec 28–30
+    </div>
+  </footer>
+
+  <script>
+    /* =========================================================
+       CAMPAIGN CONFIG
+       Ball N (1..14) corresponds to December (15 + (N-1)):
+       Ball 1 = Dec 15, Ball 2 = Dec 16, ..., Ball 14 = Dec 28.
+       Catch-up Bonus is active from Dec 28 (when all 14 balls are lit)
+       through Dec 30.
+       Override "today" for testing with ?date=2025-12-16
+    ========================================================= */
+    const CAMPAIGN = {
+      month: 11,          // December (0-based)
+      startDay: 15,       // Ball 1 = Dec 15
+      endDay: 28,         // Ball 14 = Dec 28 (last ball to light)
+      campaignEndDay: 30  // Catch-up Bonus closes at end of Dec 30
+    };
+    const PLATFORM_URL = "https://t.me/TGBinodexbot/app";
+    const TELEGRAM_CONTACT_URL = "https://t.me/m/jv9tMgnkMWFk";
+
+    const GIFTS = [
+      {
+        id: 1, type: "gold", x: 27.5, y: 82.0,
+        title: "Personal Trading Discount",
+        shortTitle: "Personal Discount",
+        desc: "💰 Commission only 5% on personal trading. The handler sends special terms to the participant via DM.",
+        notice: "Discount applies to personal trading after terms are confirmed in DM.",
+        task: "Write 'START' to the handler on Telegram and confirm agreement with the personal trading terms."
+      },
+      {
+        id: 2, type: "gold", x: 37.5, y: 82.0,
+        title: "Secret Strategy (RSI + Parabolic SAR)",
+        shortTitle: "Secret Strategy PDF",
+        desc: "📊 Author's RSI + Parabolic SAR strategy in PDF with clear entry examples.",
+        notice: "✅ PDF is ready — the handler just needs to send the file via DM.",
+        task: "Request the PDF strategy from the handler via DM."
+      },
+      {
+        id: 3, type: "red", x: 51.0, y: 82.5,
+        title: "VIP Golden Pass",
+        shortTitle: "VIP Golden Pass 48h",
+        desc: "💎 Free access to the VIP group for 48 hours.",
+        notice: "Access is activated once for 48 hours from the moment of issue.",
+        task: "Confirm participation in the VIP group and share your Telegram nickname."
+      },
+      {
+        id: 4, type: "gold", x: 62.5, y: 82.0,
+        title: "GIFT Promo Code",
+        shortTitle: "100% Deposit Bonus",
+        desc: "🎁 Promo code for a 100% bonus on your trading account deposit.",
+        notice: "Important: explain activation, trading, and bonus withdrawal terms to the participant first!",
+        task: "Review the bonus activation and withdrawal terms and request the promo code."
+      },
+      {
+        id: 5, type: "silver", x: 73.5, y: 82.0,
+        title: "Market Radar",
+        shortTitle: "Market Radar (3 assets)",
+        desc: "📈 Personal selection of 3 assets with brief analysis and current price levels.",
+        notice: "Selection is personalized to the participant's interests.",
+        task: "Specify your markets of interest (crypto / forex / stocks) and timeframe via DM."
+      },
+      {
+        id: 6, type: "red", x: 31.5, y: 68.5,
+        title: "Free Trade Review",
+        shortTitle: "Free Trade Review",
+        desc: "📊 Send a screenshot of one closed trade and receive a written review: mistakes or good decisions, plus trading improvement recommendations.",
+        notice: "Review is based on one closed trade.",
+        task: "Send the handler a screenshot of one closed trade."
+      },
+      {
+        id: 7, type: "gold", x: 43.0, y: 68.5,
+        title: "Weekly Economic Calendar",
+        shortTitle: "Economic Calendar PDF",
+        desc: "📅 Economic calendar for the week with key events and brief explanations.",
+        notice: "✅ PDF is ready for the upcoming week — the handler sends the file via DM.",
+        task: "Request the PDF calendar from the handler."
+      },
+      {
+        id: 8, type: "silver", x: 56.5, y: 68.5,
+        title: "Copy Trading Trial",
+        shortTitle: "Copy Trading 48h",
+        desc: "🤝 Free 48-hour Copy Trading trial.",
+        notice: "Scott's commission is waived during this period if allowed by the service's current terms.",
+        task: "Confirm you've read the Copy Trading terms and activate the trial."
+      },
+      {
+        id: 9, type: "red", x: 69.5, y: 68.5,
+        title: "Trading Journal (Excel)",
+        shortTitle: "Trading Journal Excel",
+        desc: "📊 Ready-to-use Excel sheet for tracking trades, profit, Win Rate, and overall statistics.",
+        notice: "✅ Excel file is ready — the handler just needs to send it.",
+        task: "Request the Excel trading journal file via DM."
+      },
+      {
+        id: 10, type: "silver", x: 37.5, y: 54.5,
+        title: "Market News Brief",
+        shortTitle: "Market News Brief",
+        desc: "🌍 Three current global news items that may affect financial markets. Receive a personalized brief with Scott's short comments.",
+        notice: "Brief is prepared for the current date.",
+        task: "Request the personalized news brief via DM."
+      },
+      {
+        id: 11, type: "gold", x: 50.0, y: 54.5,
+        title: "Private Trading Session",
+        shortTitle: "1-on-1 Session",
+        desc: "🔥 One full 1-on-1 personal trading session with Scott.",
+        notice: "Interaction happens via Telegram DM, no calls or video.",
+        task: "Agree on the date and topic of the personal session in Telegram DM."
+      },
+      {
+        id: 12, type: "red", x: 62.5, y: 54.5,
+        title: "Price Alert Pack",
+        shortTitle: "Price Alert Pack (3 levels)",
+        desc: "🎯 Three key price levels for the participant's chosen asset with brief explanations.",
+        notice: "Levels are prepared for the participant's chosen asset.",
+        task: "Name your chosen trading asset to receive 3 price levels."
+      },
+      {
+        id: 13, type: "silver", x: 43.5, y: 41.0,
+        title: "Trading Performance Audit",
+        shortTitle: "10 Trades Audit",
+        desc: "📊 Analysis of the participant's last 10 trades. Includes assets, entry and exit prices, results, and three key takeaways.",
+        notice: "Trade data from the last 10 trades is required.",
+        task: "Provide a statement or screenshots of the last 10 trades."
+      },
+      {
+        id: 14, type: "gold", x: 57.5, y: 41.0,
+        title: "Ultimate Christmas Pass",
+        shortTitle: "Ultimate Christmas Pass",
+        desc: "🏆 MAIN GIFT OF THE CALENDAR: 7 days of access to all three products — 💎 VIP Group, 📈 Copy Trading, 🤝 Personal Trading. For 7 days Scott's commission is 0% across all three.",
+        notice: "Main prize of the calendar. Requires completing previous stage conditions.",
+        task: "Confirm marathon participation and activate the Ultimate Christmas Pass."
+      }
+    ];
+
+    /* =========================================================
+       STATE COMPUTATION
+    ========================================================= */
+    function getToday() {
+      const params = new URLSearchParams(window.location.search);
+      const dateParam = params.get("date");
+      if (dateParam) {
+        const d = new Date(dateParam + "T00:00:00");
+        if (!isNaN(d)) return d;
+      }
+      return new Date();
+    }
+
+    function computeState() {
+      const today = getToday();
+      today.setHours(0, 0, 0, 0);
+      const year = today.getFullYear();
+
+      const startDate = new Date(year, CAMPAIGN.month, CAMPAIGN.startDay);
+      const lastBallDate = new Date(year, CAMPAIGN.month, CAMPAIGN.endDay);
+      const campaignEndDate = new Date(year, CAMPAIGN.month, CAMPAIGN.campaignEndDay);
+
+      const allBallsLit = today >= lastBallDate;
+      const catchUpActive = today >= lastBallDate && today <= campaignEndDate;
+
+      const gifts = GIFTS.map((gift, idx) => {
+        const giftDate = new Date(year, CAMPAIGN.month, CAMPAIGN.startDay + idx);
+        let state;
+        if (today < giftDate) state = "future";
+        else if (today.getTime() === giftDate.getTime()) state = "today";
+        else {
+          if (catchUpActive) state = "catchup";
+          else state = "expired";
+        }
+        return { ...gift, state, giftDate };
+      });
+
+      const litCount = gifts.filter(g => g.state !== "future").length;
+      const todayGift = gifts.find(g => g.state === "today");
+
+      return { today, year, startDate, lastBallDate, campaignEndDate, allBallsLit, catchUpActive, gifts, litCount, todayGift };
+    }
+
+    function formatDate(d) {
+      return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    }
+
+    const state = computeState();
+
+    /* =========================================================
+       RENDER
+    ========================================================= */
+    const baublesLayer = document.getElementById("baublesLayer");
+    const tooltip = document.getElementById("tooltip");
+    const modal = document.getElementById("giftModal");
+
+    function renderBaubles() {
+      baublesLayer.innerHTML = "";
+      state.gifts.forEach((gift) => {
+        const el = document.createElement("div");
+        el.className = "bauble-hit type-" + gift.type + " " + gift.state;
+        el.dataset.id = gift.id;
+        el.style.left = gift.x + "%";
+        el.style.top = gift.y + "%";
+
+        el.innerHTML = `
+          <div class="halo"></div>
+          <div class="sphere"></div>
+          <div class="cap"></div>
+          <div class="num">${gift.id}</div>
+        `;
+
+        el.addEventListener("mouseenter", (e) => showTooltip(e, gift));
+        el.addEventListener("mousemove", (e) => moveTooltip(e));
+        el.addEventListener("mouseleave", hideTooltip);
+        el.addEventListener("click", () => handleBaubleClick(gift, el));
+
+        baublesLayer.appendChild(el);
+      });
+
+      updateHUD();
+    }
+
+    function updateHUD() {
+      const lit = state.litCount;
+
+      let pillText;
+      if (state.catchUpActive) {
+        pillText = `🎁 Catch-up Bonus • All 14 lit`;
+      } else if (state.todayGift) {
+        pillText = `📅 Today • Day ${state.todayGift.id} of 14 (${formatDate(state.today)})`;
+      } else if (lit === 0) {
+        pillText = `🎄 Campaign starts ${formatDate(state.startDate)}`;
+      } else {
+        pillText = `📅 ${lit} of 14 lit`;
+      }
+      document.getElementById("currentDayLabel").textContent = pillText;
+      document.getElementById("litCounter").textContent = `Lit: ${lit} / 14`;
+      document.getElementById("progressBarFill").style.width = `${(lit / GIFTS.length) * 100}%`;
+
+      document.getElementById("catchupBanner").style.display = state.catchUpActive ? "block" : "none";
+    }
+
+    function showTooltip(e, gift) {
+      let statusLabel, statusClass;
+      switch (gift.state) {
+        case "today":
+          statusLabel = "Available today — click to claim";
+          statusClass = "today";
+          break;
+        case "catchup":
+          statusLabel = "Catch-up Bonus — click to claim";
+          statusClass = "catchup";
+          break;
+        case "expired":
+          statusLabel = "Missed — claim window passed (" + formatDate(gift.giftDate) + ")";
+          statusClass = "expired";
+          break;
+        default:
+          statusLabel = "Unlocks " + formatDate(gift.giftDate) + " — click to preview";
+          statusClass = "future";
+      }
+
+      tooltip.innerHTML = `
+        <strong>Ball #${gift.id} • ${gift.shortTitle}</strong>
+        <span>${statusLabel}</span>
+        <div><span class="state-tag ${statusClass}">${gift.state}</span></div>
+      `;
+      tooltip.classList.add("visible");
+      moveTooltip(e);
+    }
+
+    function moveTooltip(e) {
+      const pad = 14;
+      let x = e.clientX + pad;
+      let y = e.clientY - 42;
+      if (x + 260 > window.innerWidth) x = e.clientX - 250;
+      if (y < 10) y = e.clientY + 18;
+      tooltip.style.left = x + "px";
+      tooltip.style.top = y + "px";
+    }
+
+    function hideTooltip() {
+      tooltip.classList.remove("visible");
+    }
+
+    function handleBaubleClick(gift, el) {
+      if (gift.state === "future") {
+        el.classList.remove("shake");
+        void el.offsetWidth;
+        el.classList.add("shake");
+      }
+      openGiftModal(gift);
+    }
+
+    /* =========================================================
+       MODAL
+    ========================================================= */
+    function openGiftModal(gift) {
+      const badge = document.getElementById("modalDayBadge");
+      const title = document.getElementById("modalTitle");
+      const desc = document.getElementById("modalDesc");
+      const notice = document.getElementById("modalNotice");
+      const taskBox = document.getElementById("taskBox");
+      const taskText = document.getElementById("taskText");
+      const claimBox = document.getElementById("claimBox");
+      const lockedNote = document.getElementById("lockedNote");
+      const missedNote = document.getElementById("missedNote");
+
+      badge.className = "modal-day-badge " + gift.state;
+      title.textContent = gift.title;
+      desc.textContent = gift.desc;
+      notice.textContent = gift.notice;
+      taskText.textContent = gift.task;
+
+      claimBox.style.display = "none";
+      lockedNote.style.display = "none";
+      missedNote.style.display = "none";
+
+      if (gift.state === "today") {
+        badge.textContent = `🎄 Day ${gift.id} • ${formatDate(gift.giftDate)} — Available Today`;
+        claimBox.style.display = "flex";
+        document.getElementById("claimHint").textContent =
+          "Message Scott in Telegram DMs — he'll verify your task and send the gift.";
+      } else if (gift.state === "catchup") {
+        badge.textContent = `↺ Day ${gift.id} • ${formatDate(gift.giftDate)} — Catch-up Bonus`;
+        claimBox.style.display = "flex";
+        document.getElementById("claimHint").textContent =
+          "Catch-up Bonus is active — this gift was originally claimable on " + formatDate(gift.giftDate) + ", but you can still claim it now. Message Scott in Telegram.";
+      } else if (gift.state === "expired") {
+        badge.textContent = `✕ Day ${gift.id} • ${formatDate(gift.giftDate)} — Missed`;
+        missedNote.style.display = "block";
+        missedNote.innerHTML =
+          `This gift was only claimable on <strong>${formatDate(gift.giftDate)}</strong>. Its claim window has passed.<br>` +
+          `Come back on <strong>${formatDate(state.lastBallDate)}</strong> when the <strong>Catch-up Bonus</strong> unlocks (active until ${formatDate(state.campaignEndDate)}).`;
+      } else {
+        badge.textContent = `🔒 Day ${gift.id} • ${formatDate(gift.giftDate)} — Unlocks Soon`;
+        lockedNote.style.display = "block";
+        lockedNote.innerHTML =
+          `This gift unlocks on <strong>${formatDate(gift.giftDate)}</strong>.<br>` +
+          `Come back on that day to claim it.`;
+      }
+
+      modal.classList.add("open");
+    }
+
+    function closeModal() { modal.classList.remove("open"); }
+
+    document.getElementById("modalCloseBtn").addEventListener("click", closeModal);
+    document.getElementById("modalCancelBtn").addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+
+    renderBaubles();
+  </script>
+</body>
+</html>
